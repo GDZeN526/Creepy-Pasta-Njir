@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Listen</title>
+
+<style>
+body{
+background:black;
+margin:0;
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+font-family:Arial, Helvetica, sans-serif;
+overflow:hidden;
+color:white;
+}
+
+/* VHS style */
+.vhs{
+filter: blur(2px) contrast(140%);
+image-rendering: pixelated;
+transform: scaleY(2);
+letter-spacing:3px;
+}
+
+/* buttons */
+button{
+background:black;
+color:white;
+border:2px solid white;
+padding:15px 40px;
+font-size:20px;
+cursor:pointer;
+}
+
+button:disabled{
+opacity:0.4;
+cursor:default;
+}
+
+/* text */
+.text{
+font-size:40px;
+display:none;
+pointer-events:none;
+margin-bottom:40px;
+}
+
+/* choppy fades */
+.fadeIn{
+animation:fadeIn 0.8s steps(5,end) forwards;
+}
+
+.fadeOut{
+animation:fadeOut 0.8s steps(5,end) forwards;
+}
+
+@keyframes fadeIn{
+from{opacity:0}
+to{opacity:1}
+}
+
+@keyframes fadeOut{
+from{opacity:1}
+to{opacity:0}
+}
+
+</style>
+</head>
+
+<body>
+
+<button id="playBtn" class="vhs">PLAY</button>
+
+<div id="text1" class="text vhs">Can you hear it?</div>
+<div id="text2" class="text vhs">Take a listen for yourself.</div>
+
+<button id="downloadBtn" class="vhs" style="display:none;">DOWNLOAD</button>
+
+<audio id="audio">
+<source src="audio.wav">
+</audio>
+
+<script>
+
+const playBtn = document.getElementById("playBtn")
+const audio = document.getElementById("audio")
+const text1 = document.getElementById("text1")
+const text2 = document.getElementById("text2")
+const downloadBtn = document.getElementById("downloadBtn")
+
+playBtn.onclick = () => {
+
+audio.play()
+
+// prevent second press
+playBtn.disabled = true
+
+// start sequence after 20 seconds
+setTimeout(async () => {
+
+await showText(text1)
+await showText(text2)
+
+downloadBtn.style.display = "block"
+
+},20000)
+
+}
+
+function showText(el){
+
+return new Promise(resolve=>{
+
+el.style.display="block"
+el.classList.add("fadeIn")
+
+setTimeout(()=>{
+
+el.classList.remove("fadeIn")
+el.classList.add("fadeOut")
+
+setTimeout(()=>{
+
+el.style.display="none"
+el.classList.remove("fadeOut")
+resolve()
+
+},800)
+
+},3000)
+
+})
+
+}
+
+/* download button */
+downloadBtn.onclick = () => {
+
+const a = document.createElement("a")
+a.href = "audio.wav"
+a.download = "audio.wav"
+a.click()
+
+}
+
+</script>
+
+</body>
+</html>
